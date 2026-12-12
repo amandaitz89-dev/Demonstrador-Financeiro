@@ -12,6 +12,8 @@ Aplicação de linha de comando (CLI) desenvolvida em Dart para registrar receit
 - Filtro por tipo (`receita` ou `despesa`) ou por categoria.
 - Remoção de movimentação por ID com atualização imediata dos cálculos.
 - Resumo financeiro assíncrono (`Future`, `async`, `await` e `Future.delayed`) exibindo total de receitas, total de despesas, saldo (podendo ficar negativo) e despesas agrupadas por categoria em reais (`R$`).
+- Site do gerenciador financeiro https://amandaitz89-dev.github.io/Demonstrador-Financeiro/
+- Link video no youtube 
 
 ## Como Executar
 Dentro da pasta do projeto, execute no terminal:
