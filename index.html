@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meu Gerenciador Financeiro</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+</head>
+<body class="min-h-screen bg-slate-950 text-slate-100 antialiased selection:bg-emerald-500/30 selection:text-emerald-200 flex flex-col">
+  <!-- Fundo decorativo sutil -->
+  <div class="pointer-events-none fixed inset-0 overflow-hidden">
+    <div class="absolute -top-36 -left-36 h-96 w-96 rounded-full bg-emerald-500/10 blur-3xl"></div>
+    <div class="absolute top-1/3 -right-36 h-96 w-96 rounded-full bg-sky-500/10 blur-3xl"></div>
+  </div>
+
+  <!-- Cabeçalho -->
+  <header class="relative border-b border-slate-800/80 bg-slate-900/70 backdrop-blur-md">
+    <div class="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-6 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+      <div class="flex items-start gap-3.5 sm:items-center">
+        <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-lg shadow-emerald-950/50">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <h1 class="text-xl font-extrabold tracking-tight text-white sm:text-2xl">
+              Meu Gerenciador Financeiro
+            </h1>
+            <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-0.5 text-xs font-semibold text-emerald-300">
+              <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+              Desenvolvido em Dart / Web
+            </span>
+          </div>
+          <p class="mt-1 text-sm text-slate-400">
+            Organize receitas, despesas, categorias e acompanhe seu saldo em tempo real.
+          </p>
+        </div>
+      </div>
+
+      <!-- Botão de atualização assíncrona simulada -->
+      <div class="flex items-center gap-2 self-start sm:self-auto">
+        <button
+          id="btn-atualizar-resumo"
+          type="button"
+          class="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-800/90 px-4 py-2.5 text-sm font-medium text-slate-200 transition hover:border-emerald-500/50 hover:bg-slate-800 hover:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
+        >
+          <svg id="icone-atualizar" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          <span id="texto-atualizar">Atualizar Resumo</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Conteúdo Principal -->
+  <main class="relative mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 lg:px-8">
+    <!-- Banner de status assíncrono / feedback -->
+    <div id="status-assincrono" class="mb-6 hidden items-center gap-3 rounded-2xl border border-sky-500/30 bg-sky-500/10 px-4 py-3 text-sm text-sky-200">
+      <svg class="h-4 w-4 animate-spin text-sky-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+      </svg>
+      <span>Carregando resumo financeiro e recalculando categorias...</span>
+    </div>
+
+    <!-- Cards de Resumo Financeiro -->
+    <section aria-label="Resumo Financeiro" class="grid grid-cols-1 gap-4 sm:grid-cols-3 sm:gap-6">
+      <!-- Total de Receitas -->
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/80 p-5 shadow-xl backdrop-blur-sm transition hover:border-emerald-500/30">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total de Receitas</span>
+          <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-400">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7 11l5-5m0 0l5 5m-5-5v12" />
+            </svg>
+          </span>
+        </div>
+        <p id="card-receitas" class="mt-3 text-2xl font-extrabold tracking-tight text-emerald-400 sm:text-3xl">
+          R$ 0,00
+        </p>
+        <p id="contagem-receitas" class="mt-1 text-xs text-slate-400">0 entradas registradas</p>
+      </div>
+
+      <!-- Total de Despesas -->
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/80 p-5 shadow-xl backdrop-blur-sm transition hover:border-rose-500/30">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total de Despesas</span>
+          <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-rose-500/15 text-rose-400">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 13l-5 5m0 0l-5-5m5 5V6" />
+            </svg>
+          </span>
+        </div>
+        <p id="card-despesas" class="mt-3 text-2xl font-extrabold tracking-tight text-rose-400 sm:text-3xl">
+          R$ 0,00
+        </p>
+        <p id="contagem-despesas" class="mt-1 text-xs text-slate-400">0 saídas registradas</p>
+      </div>
+
+      <!-- Saldo Disponível -->
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/80 p-5 shadow-xl backdrop-blur-sm transition hover:border-sky-500/30">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Saldo Disponível</span>
+          <span id="badge-saldo-icone" class="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-500/15 text-sky-400">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+            </svg>
+          </span>
+        </div>
+        <p id="card-saldo" class="mt-3 text-2xl font-extrabold tracking-tight text-sky-400 sm:text-3xl">
+          R$ 0,00
+        </p>
+        <p id="status-saldo-texto" class="mt-1 text-xs text-slate-400">Receitas menos despesas</p>
+      </div>
+    </section>
+
+    <!-- Grid Principal: Cadastro + Gastos por Categoria -->
+    <div class="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-12">
+      <!-- Formulário de Cadastro -->
+      <section class="rounded-2xl border border-slate-800 bg-slate-900/80 p-6 shadow-xl backdrop-blur-sm lg:col-span-7">
+        <div class="mb-5 flex items-center justify-between">
+          <div>
+            <h2 class="text-lg font-bold text-white">Nova Movimentação</h2>
+            <p class="text-xs text-slate-400">Registre uma receita ou despesa com descrição, valor e categoria.</p>
+          </div>
+          <span class="rounded-lg bg-slate-800 px-2.5 py-1 text-xs font-medium text-slate-300">
+            ID #<span id="proximo-id-preview">1</span>
+          </span>
+        </div>
+
+        <!-- Alerta de validação / sucesso -->
+        <div id="mensagem-formulario" class="mb-4 hidden rounded-xl border px-4 py-3 text-sm font-medium" role="alert"></div>
+
+        <form id="form-movimentacao" novalidate class="space-y-4">
+          <!-- Seletor de Tipo -->
+          <div>
+            <label class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-400">
+              Tipo de Movimentação
+            </label>
+            <div class="grid grid-cols-2 gap-3">
+              <label class="cursor-pointer">
+                <input type="radio" name="tipo" value="receita" class="peer sr-only" checked />
+                <div class="flex items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-800/60 px-4 py-3 text-sm font-semibold text-slate-300 transition peer-checked:border-emerald-500 peer-checked:bg-emerald-500/15 peer-checked:text-emerald-300">
+                  <span class="h-2.5 w-2.5 rounded-full bg-emerald-400"></span>
+                  Receita
+                </div>
+              </label>
+
+              <label class="cursor-pointer">
+                <input type="radio" name="tipo" value="despesa" class="peer sr-only" />
+                <div class="flex items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-800/60 px-4 py-3 text-sm font-semibold text-slate-300 transition peer-checked:border-rose-500 peer-checked:bg-rose-500/15 peer-checked:text-rose-300">
+                  <span class="h-2.5 w-2.5 rounded-full bg-rose-400"></span>
+                  Despesa
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <!-- Descrição -->
+            <div>
+              <label for="input-descricao" class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-400">
+                Descrição *
+              </label>
+              <input
+                id="input-descricao"
+                type="text"
+                placeholder="Ex: Salário, Mercado, Aluguel..."
+                class="w-full rounded-xl border border-slate-700 bg-slate-950/80 px-4 py-3 text-sm text-white placeholder-slate-500 transition focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
+                required
+              />
+            </div>
+
+            <!-- Valor em R$ -->
+            <div>
+              <label for="input-valor" class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-400">
+                Valor (R$) *
+              </label>
+              <input
+                id="input-valor"
+                type="text"
+                inputmode="decimal"
+                placeholder="Ex: 150,00 ou 150.00"
+                class="w-full rounded-xl border border-slate-700 bg-slate-950/80 px-4 py-3 text-sm text-white placeholder-slate-500 transition focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
+                required
+              />
+            </div>
+          </div>
+
+          <!-- Categoria + Sugestões Rápidas -->
+          <div>
+            <label for="input-categoria" class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-400">
+              Categoria *
+            </label>
+            <input
+              id="input-categoria"
+              type="text"
+              placeholder="Digite ou clique em uma sugestão abaixo"
+              class="w-full rounded-xl border border-slate-700 bg-slate-950/80 px-4 py-3 text-sm text-white placeholder-slate-500 transition focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
+              required
+            />
+
+            <div class="mt-2.5 flex flex-wrap gap-1.5" aria-label="Sugestões de categorias">
+              <button type="button" data-categoria="Salário" class="chip-categoria rounded-lg border border-slate-700/80 bg-slate-800/80 px-2.5 py-1 text-xs font-medium text-slate-300 transition hover:border-emerald-500/50 hover:text-emerald-300">Salário</button>
+              <button type="button" data-categoria="Freelance" class="chip-categoria rounded-lg border border-slate-700/80 bg-slate-800/80 px-2.5 py-1 text-xs font-medium text-slate-300 transition hover:border-emerald-500/50 hover:text-emerald-300">Freelance</button>
+              <button type="button" data-categoria="Alimentação" class="chip-categoria rounded-lg border border-slate-700/80 bg-slate-800/80 px-2.5 py-1 text-xs font-medium text-slate-300 transition hover:border-emerald-500/50 hover:text-emerald-300">Alimentação</button>
+              <button type="button" data-categoria="Moradia" class="chip-categoria rounded-lg border border-slate-700/80 bg-slate-800/80 px-2.5 py-1 text-xs font-medium text-slate-300 transition hover:border-emerald-500/50 hover:text-emerald-300">Moradia</button>
+              <button type="button" data-categoria="Transporte" class="chip-categoria rounded-lg border border-slate-700/80 bg-slate-800/80 px-2.5 py-1 text-xs font-medium text-slate-300 transition hover:border-emerald-500/50 hover:text-emerald-300">Transporte</button>
+              <button type="button" data-categoria="Lazer" class="chip-categoria rounded-lg border border-slate-700/80 bg-slate-800/80 px-2.5 py-1 text-xs font-medium text-slate-300 transition hover:border-emerald-500/50 hover:text-emerald-300">Lazer</button>
+              <button type="button" data-categoria="Saúde" class="chip-categoria rounded-lg border border-slate-700/80 bg-slate-800/80 px-2.5 py-1 text-xs font-medium text-slate-300 transition hover:border-emerald-500/50 hover:text-emerald-300">Saúde</button>
+              <button type="button" data-categoria="Outros" class="chip-categoria rounded-lg border border-slate-700/80 bg-slate-800/80 px-2.5 py-1 text-xs font-medium text-slate-300 transition hover:border-emerald-500/50 hover:text-emerald-300">Outros</button>
+            </div>
+          </div>
+
+          <div class="pt-1">
+            <button
+              type="submit"
+              class="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 px-5 py-3.5 text-sm font-bold text-white shadow-lg shadow-emerald-950/50 transition hover:from-emerald-400 hover:to-teal-500 focus:outline-none focus:ring-2 focus:ring-emerald-400/50"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+              </svg>
+              Registrar Movimentação
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Painel de Gastos por Categoria -->
+      <section class="flex flex-col rounded-2xl border border-slate-800 bg-slate-900/80 p-6 shadow-xl backdrop-blur-sm lg:col-span-5">
+        <div class="mb-5 flex items-center justify-between">
+          <div>
+            <h2 class="text-lg font-bold text-white">Gastos por Categoria</h2>
+            <p class="text-xs text-slate-400">Distribuição proporcional das despesas cadastradas.</p>
+          </div>
+          <span id="total-categorias-badge" class="rounded-lg bg-rose-500/15 px-2.5 py-1 text-xs font-semibold text-rose-300">
+            0 categorias
+          </span>
+        </div>
+
+        <div id="lista-gastos-categoria" class="flex-1 space-y-4">
+          <div class="flex h-full min-h-[200px] flex-col items-center justify-center rounded-xl border border-dashed border-slate-800 p-6 text-center">
+            <p class="text-sm font-medium text-slate-400">Nenhuma despesa registrada ainda.</p>
+            <p class="mt-1 text-xs text-slate-500">Cadastre uma despesa para visualizar os gastos agrupados por categoria.</p>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Histórico de Movimentações -->
+    <section class="mt-8 rounded-2xl border border-slate-800 bg-slate-900/80 p-6 shadow-xl backdrop-blur-sm">
+      <div class="flex flex-col gap-4 border-b border-slate-800 pb-5 md:flex-row md:items-center md:justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-white">Histórico de Movimentações</h2>
+          <p class="text-xs text-slate-400">Consulte, filtre por tipo ou categoria e remova registros pelo ID.</p>
+        </div>
+
+        <!-- Controles de Filtro e Limpeza -->
+        <div class="flex flex-wrap items-center gap-2.5">
+          <!-- Filtro por Tipo -->
+          <div class="inline-flex rounded-xl border border-slate-700 bg-slate-950/80 p-1" role="group" aria-label="Filtrar por tipo">
+            <button type="button" data-filtro-tipo="todos" class="btn-filtro-tipo rounded-lg bg-emerald-500/20 px-3 py-1.5 text-xs font-semibold text-emerald-300 transition">
+              Todas
+            </button>
+            <button type="button" data-filtro-tipo="receita" class="btn-filtro-tipo rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-400 transition hover:text-white">
+              Receitas
+            </button>
+            <button type="button" data-filtro-tipo="despesa" class="btn-filtro-tipo rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-400 transition hover:text-white">
+              Despesas
+            </button>
+          </div>
+
+          <!-- Filtro por Categoria -->
+          <div class="relative">
+            <input
+              id="filtro-categoria-input"
+              type="text"
+              placeholder="Filtrar categoria..."
+              class="w-44 rounded-xl border border-slate-700 bg-slate-950/80 px-3.5 py-2 text-xs text-white placeholder-slate-500 transition focus:border-emerald-500 focus:outline-none sm:w-52"
+            />
+          </div>
+
+          <!-- Botão Limpar Tudo (com confirmação inline sem alert/confirm) -->
+          <div id="grupo-limpar-tudo" class="flex items-center gap-1.5">
+            <button
+              id="btn-solicitar-limpar"
+              type="button"
+              class="rounded-xl border border-slate-700 bg-slate-800/80 px-3.5 py-2 text-xs font-semibold text-slate-300 transition hover:border-rose-500/40 hover:bg-rose-500/10 hover:text-rose-300"
+            >
+              Limpar Tudo
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lista Responsiva (Cards no mobile, Tabela no desktop) -->
+      <div id="container-historico" class="mt-5">
+        <!-- Estado vazio -->
+        <div id="estado-vazio-historico" class="rounded-xl border border-dashed border-slate-800 py-12 text-center">
+          <p class="text-sm font-medium text-slate-400">Nenhuma movimentação encontrada.</p>
+          <p class="mt-1 text-xs text-slate-500">Adicione sua primeira receita ou despesa acima — tudo fica salvo automaticamente no navegador.</p>
+        </div>
+
+        <!-- Tabela Desktop -->
+        <div id="tabela-wrapper" class="hidden overflow-x-auto">
+          <table class="w-full border-collapse text-left text-sm">
+            <thead>
+              <tr class="border-b border-slate-800 text-xs font-semibold uppercase tracking-wider text-slate-400">
+                <th class="py-3 pr-4">ID</th>
+                <th class="px-4 py-3">Tipo</th>
+                <th class="px-4 py-3">Descrição</th>
+                <th class="px-4 py-3">Categoria</th>
+                <th class="px-4 py-3 text-right">Valor</th>
+                <th class="py-3 pl-4 text-right">Ação</th>
+              </tr>
+            </thead>
+            <tbody id="tabela-corpo" class="divide-y divide-slate-800/70"></tbody>
+          </table>
+        </div>
+
+        <!-- Cards Mobile -->
+        <div id="cards-mobile" class="grid grid-cols-1 gap-3 md:hidden"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Rodapé -->
+  <footer class="relative mt-12 border-t border-slate-800/80 bg-slate-900/50 py-6">
+    <div class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-4 text-center text-xs text-slate-400 sm:flex-row sm:px-6 lg:px-8">
+      <p class="font-medium text-slate-300">Meu Gerenciador Financeiro • Amanda Araújo Almeida</p>
+      <p>Dados salvos localmente no navegador • Pronto para GitHub Pages</p>
+    </div>
+  </footer>
+
+  <script>
+    // Modelo e regras financeiras equivalentes às classes Movimentacao e GerenciadorFinanceiro em Dart
+    const STORAGE_KEY = 'meu_gerenciador_financeiro_v1';
+
+    class GerenciadorFinanceiroWeb {
+      constructor() {
+        this.movimentacoes = [];
+        this.proximoId = 1;
+        this.carregarDoNavegador();
+      }
+
+      carregarDoNavegador() {
+        try {
+          const salvo = localStorage.getItem(STORAGE_KEY);
+          if (!salvo) return;
+          const dados = JSON.parse(salvo);
+          if (Array.isArray(dados.movimentacoes)) {
+            this.movimentacoes = dados.movimentacoes;
+          }
+          if (typeof dados.proximoId === 'number' && dados.proximoId >= 1) {
+            this.proximoId = dados.proximoId;
+          } else if (this.movimentacoes.length > 0) {
+            this.proximoId = Math.max(...this.movimentacoes.map((m) => m.id)) + 1;
+          }
+        } catch (erro) {
+          console.error('Erro ao carregar dados salvos:', erro);
+        }
+      }
+
+      salvarNoNavegador() {
+        try {
+          localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify({
+              movimentacoes: this.movimentacoes,
+              proximoId: this.proximoId,
+            })
+          );
+        } catch (erro) {
+          console.error('Erro ao salvar no localStorage:', erro);
+        }
+      }
+
+      cadastrarMovimentacao({ descricao, valor, tipo, categoria }) {
+        const descricaoLimpa = (descricao || '').trim();
+        const categoriaLimpa = (categoria || '').trim();
+
+        if (!descricaoLimpa) {
+          throw new Error('A descrição não pode ficar vazia.');
+        }
+        if (!categoriaLimpa) {
+          throw new Error('A categoria não pode ficar vazia.');
+        }
+        if (typeof valor !== 'number' || !Number.isFinite(valor) || valor <= 0) {
+          throw new Error('O valor deve ser numérico, positivo e finito.');
+        }
+        if (tipo !== 'receita' && tipo !== 'despesa') {
+          throw new Error('Tipo de movimentação inválido.');
+        }
+
+        const novaMovimentacao = {
+          id: this.proximoId++,
+          descricao: descricaoLimpa,
+          valor: Number(valor.toFixed(2)),
+          tipo,
+          categoria: categoriaLimpa,
+          dataHora: new Date().toISOString(),
+        };
+
+        this.movimentacoes.unshift(novaMovimentacao);
+        this.salvarNoNavegador();
+        return novaMovimentacao;
+      }
+
+      removerPorId(id) {
+        const antes = this.movimentacoes.length;
+        this.movimentacoes = this.movimentacoes.filter((m) => m.id !== id);
+        const removeu = this.movimentacoes.length < antes;
+        if (removeu) {
+          this.salvarNoNavegador();
+        }
+        return removeu;
+      }
+
+      limparTudo() {
+        this.movimentacoes = [];
+        this.proximoId = 1;
+        this.salvarNoNavegador();
+      }
+
+      calcularResumo() {
+        let totalReceitas = 0;
+        let totalDespesas = 0;
+        let qtdReceitas = 0;
+        let qtdDespesas = 0;
+        const gastosPorCategoria = {};
+
+        for (const mov of this.movimentacoes) {
+          if (mov.tipo === 'receita') {
+            totalReceitas += mov.valor;
+            qtdReceitas++;
+          } else {
+            totalDespesas += mov.valor;
+            qtdDespesas++;
+            gastosPorCategoria[mov.categoria] =
+              (gastosPorCategoria[mov.categoria] || 0) + mov.valor;
+          }
+        }
+
+        const saldo = totalReceitas - totalDespesas;
+
+        return {
+          totalReceitas,
+          totalDespesas,
+          saldo,
+          qtdReceitas,
+          qtdDespesas,
+          gastosPorCategoria,
+        };
+      }
+
+      filtrar({ tipo = 'todos', categoria = '' }) {
+        const termoCategoria = categoria.trim().toLowerCase();
+        return this.movimentacoes.filter((mov) => {
+          const bateTipo = tipo === 'todos' || mov.tipo === tipo;
+          const bateCategoria =
+            !termoCategoria || mov.categoria.toLowerCase().includes(termoCategoria);
+          return bateTipo && bateCategoria;
+        });
+      }
+    }
+
+    // Formatação monetária em Reais (R$ 0,00)
+    function formatarReais(quantia) {
+      return quantia.toLocaleString('pt-BR', {
+        style: 'currency',
+        currency: 'BRL',
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      });
+    }
+
+    // Escape seguro de HTML para textos inseridos pelo usuário
+    function escaparHtml(texto) {
+      const div = document.createElement('div');
+      div.textContent = texto;
+      return div.innerHTML;
+    }
+
+    // Inicialização da aplicação
+    const gerenciador = new GerenciadorFinanceiroWeb();
+    let filtroTipoAtual = 'todos';
+    let filtroCategoriaAtual = '';
+    let confirmandoLimpeza = false;
+
+    // Referências do DOM
+    const form = document.getElementById('form-movimentacao');
+    const inputDescricao = document.getElementById('input-descricao');
+    const inputValor = document.getElementById('input-valor');
+    const inputCategoria = document.getElementById('input-categoria');
+    const msgFormulario = document.getElementById('mensagem-formulario');
+    const proximoIdPreview = document.getElementById('proximo-id-preview');
+
+    const cardReceitas = document.getElementById('card-receitas');
+    const cardDespesas = document.getElementById('card-despesas');
+    const cardSaldo = document.getElementById('card-saldo');
+    const contagemReceitas = document.getElementById('contagem-receitas');
+    const contagemDespesas = document.getElementById('contagem-despesas');
+    const statusSaldoTexto = document.getElementById('status-saldo-texto');
+    const badgeSaldoIcone = document.getElementById('badge-saldo-icone');
+
+    const listaGastosCategoria = document.getElementById('lista-gastos-categoria');
+    const totalCategoriasBadge = document.getElementById('total-categorias-badge');
+
+    const estadoVazioHistorico = document.getElementById('estado-vazio-historico');
+    const tabelaWrapper = document.getElementById('tabela-wrapper');
+    const tabelaCorpo = document.getElementById('tabela-corpo');
+    const cardsMobile = document.getElementById('cards-mobile');
+
+    const filtroCategoriaInput = document.getElementById('filtro-categoria-input');
+    const grupoLimparTudo = document.getElementById('grupo-limpar-tudo');
+
+    const btnAtualizarResumo = document.getElementById('btn-atualizar-resumo');
+    const iconeAtualizar = document.getElementById('icone-atualizar');
+    const textoAtualizar = document.getElementById('texto-atualizar');
+    const statusAssincrono = document.getElementById('status-assincrono');
+
+    function exibirMensagemFormulario(texto, tipo = 'erro') {
+      msgFormulario.textContent = texto;
+      msgFormulario.classList.remove(
+        'hidden',
+        'border-rose-500/40',
+        'bg-rose-500/10',
+        'text-rose-200',
+        'border-emerald-500/40',
+        'bg-emerald-500/10',
+        'text-emerald-200'
+      );
+
+      if (tipo === 'sucesso') {
+        msgFormulario.classList.add('border-emerald-500/40', 'bg-emerald-500/10', 'text-emerald-200');
+      } else {
+        msgFormulario.classList.add('border-rose-500/40', 'bg-rose-500/10', 'text-rose-200');
+      }
+    }
+
+    function limparMensagemFormulario() {
+      msgFormulario.classList.add('hidden');
+    }
+
+    function atualizarInterface() {
+      const resumo = gerenciador.calcularResumo();
+      proximoIdPreview.textContent = gerenciador.proximoId;
+
+      // Atualiza cards
+      cardReceitas.textContent = formatarReais(resumo.totalReceitas);
+      cardDespesas.textContent = formatarReais(resumo.totalDespesas);
+      cardSaldo.textContent = formatarReais(resumo.saldo);
+
+      contagemReceitas.textContent = `${resumo.qtdReceitas} ${resumo.qtdReceitas === 1 ? 'entrada registrada' : 'entradas registradas'}`;
+      contagemDespesas.textContent = `${resumo.qtdDespesas} ${resumo.qtdDespesas === 1 ? 'saída registrada' : 'saídas registradas'}`;
+
+      // Cor dinâmica do saldo (negativo em vermelho, positivo em esmeralda/azul)
+      cardSaldo.classList.remove('text-rose-400', 'text-emerald-400', 'text-sky-400');
+      badgeSaldoIcone.classList.remove('bg-rose-500/15', 'text-rose-400', 'bg-emerald-500/15', 'text-emerald-400', 'bg-sky-500/15', 'text-sky-400');
+
+      if (resumo.saldo < 0) {
+        cardSaldo.classList.add('text-rose-400');
+        badgeSaldoIcone.classList.add('bg-rose-500/15', 'text-rose-400');
+        statusSaldoTexto.textContent = 'Atenção: saldo negativo';
+      } else if (resumo.saldo > 0) {
+        cardSaldo.classList.add('text-emerald-400');
+        badgeSaldoIcone.classList.add('bg-emerald-500/15', 'text-emerald-400');
+        statusSaldoTexto.textContent = 'Saldo positivo disponível';
+      } else {
+        cardSaldo.classList.add('text-sky-400');
+        badgeSaldoIcone.classList.add('bg-sky-500/15', 'text-sky-400');
+        statusSaldoTexto.textContent = 'Receitas menos despesas';
+      }
+
+      renderizarCategorias(resumo);
+      renderizarHistorico();
+    }
+
+    function renderizarCategorias(resumo) {
+      const entradas = Object.entries(resumo.gastosPorCategoria).sort((a, b) => b[1] - a[1]);
+      totalCategoriasBadge.textContent = `${entradas.length} ${entradas.length === 1 ? 'categoria' : 'categorias'}`;
+
+      if (entradas.length === 0) {
+        listaGastosCategoria.innerHTML = `
+          <div class="flex h-full min-h-[200px] flex-col items-center justify-center rounded-xl border border-dashed border-slate-800 p-6 text-center">
+            <p class="text-sm font-medium text-slate-400">Nenhuma despesa registrada ainda.</p>
+            <p class="mt-1 text-xs text-slate-500">Cadastre uma despesa para visualizar os gastos agrupados por categoria.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const totalDespesas = resumo.totalDespesas > 0 ? resumo.totalDespesas : 1;
+
+      listaGastosCategoria.innerHTML = entradas
+        .map(([categoria, valor]) => {
+          const percentual = Math.min(100, Math.round((valor / totalDespesas) * 100));
+          return `
+            <div class="rounded-xl border border-slate-800/80 bg-slate-950/60 p-3.5">
+              <div class="mb-2 flex items-center justify-between gap-2 text-sm">
+                <span class="font-semibold text-slate-200">${escaparHtml(categoria)}</span>
+                <div class="text-right">
+                  <span class="font-bold text-rose-400">${formatarReais(valor)}</span>
+                  <span class="ml-1.5 text-xs text-slate-500">(${percentual}%)</span>
+                </div>
+              </div>
+              <div class="h-2 w-full overflow-hidden rounded-full bg-slate-800">
+                <div class="h-full rounded-full bg-gradient-to-r from-rose-500 to-amber-500 transition-all duration-300" style="width: ${percentual}%"></div>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function renderizarHistorico() {
+      const filtradas = gerenciador.filtrar({
+        tipo: filtroTipoAtual,
+        categoria: filtroCategoriaAtual,
+      });
+
+      if (filtradas.length === 0) {
+        estadoVazioHistorico.classList.remove('hidden');
+        tabelaWrapper.classList.add('hidden');
+        cardsMobile.classList.add('hidden');
+        return;
+      }
+
+      estadoVazioHistorico.classList.add('hidden');
+      tabelaWrapper.classList.remove('hidden');
+      tabelaWrapper.classList.add('hidden', 'md:block');
+      cardsMobile.classList.remove('hidden');
+
+      // Renderização Tabela Desktop
+      tabelaCorpo.innerHTML = filtradas
+        .map((mov) => {
+          const isReceita = mov.tipo === 'receita';
+          const badgeTipo = isReceita
+            ? '<span class="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-semibold text-emerald-300">Receita</span>'
+            : '<span class="inline-flex items-center gap-1 rounded-full bg-rose-500/15 px-2.5 py-0.5 text-xs font-semibold text-rose-300">Despesa</span>';
+
+          const corValor = isReceita ? 'text-emerald-400' : 'text-rose-400';
+          const sinal = isReceita ? '+' : '-';
+
+          return `
+            <tr class="transition hover:bg-slate-800/40">
+              <td class="py-3.5 pr-4 font-mono text-xs font-semibold text-slate-400">#${mov.id}</td>
+              <td class="px-4 py-3.5">${badgeTipo}</td>
+              <td class="px-4 py-3.5 font-medium text-white">${escaparHtml(mov.descricao)}</td>
+              <td class="px-4 py-3.5">
+                <span class="rounded-lg border border-slate-700/80 bg-slate-800/70 px-2.5 py-1 text-xs text-slate-300">
+                  ${escaparHtml(mov.categoria)}
+                </span>
+              </td>
+              <td class="px-4 py-3.5 text-right font-bold ${corValor}">
+                ${sinal} ${formatarReais(mov.valor)}
+              </td>
+              <td class="py-3.5 pl-4 text-right">
+                <button
+                  type="button"
+                  data-remover-id="${mov.id}"
+                  class="btn-remover inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-800/80 px-2.5 py-1.5 text-xs font-medium text-slate-300 transition hover:border-rose-500/50 hover:bg-rose-500/15 hover:text-rose-300"
+                  title="Remover movimentação #${mov.id}"
+                >
+                  Remover
+                </button>
+              </td>
+            </tr>
+          `;
+        })
+        .join('');
+
+      // Renderização Cards Mobile
+      cardsMobile.innerHTML = filtradas
+        .map((mov) => {
+          const isReceita = mov.tipo === 'receita';
+          const corValor = isReceita ? 'text-emerald-400' : 'text-rose-400';
+          const sinal = isReceita ? '+' : '-';
+          const badgeTipo = isReceita
+            ? '<span class="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-semibold text-emerald-300">Receita</span>'
+            : '<span class="rounded-full bg-rose-500/15 px-2.5 py-0.5 text-xs font-semibold text-rose-300">Despesa</span>';
+
+          return `
+            <div class="rounded-xl border border-slate-800 bg-slate-950/70 p-4">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="font-mono text-xs font-semibold text-slate-400">#${mov.id}</span>
+                  ${badgeTipo}
+                </div>
+                <span class="text-sm font-bold ${corValor}">${sinal} ${formatarReais(mov.valor)}</span>
+              </div>
+              <p class="mt-2 font-semibold text-white">${escaparHtml(mov.descricao)}</p>
+              <div class="mt-3 flex items-center justify-between border-t border-slate-800/80 pt-2.5">
+                <span class="rounded-lg border border-slate-700/80 bg-slate-800/70 px-2.5 py-1 text-xs text-slate-300">
+                  ${escaparHtml(mov.categoria)}
+                </span>
+                <button
+                  type="button"
+                  data-remover-id="${mov.id}"
+                  class="btn-remover rounded-lg border border-slate-700 bg-slate-800/80 px-3 py-1.5 text-xs font-medium text-slate-300 transition hover:border-rose-500/50 hover:bg-rose-500/15 hover:text-rose-300"
+                >
+                  Remover
+                </button>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    // Evento de envio do formulário
+    form.addEventListener('submit', (evento) => {
+      evento.preventDefault();
+      limparMensagemFormulario();
+
+      const tipoSelecionado = form.querySelector('input[name="tipo"]:checked')?.value || 'receita';
+      const descricao = inputDescricao.value;
+      const categoria = inputCategoria.value;
+      const valorBruto = inputValor.value.trim().replace(/\s+/g, '').replace(',', '.');
+
+      // Validação numérica estrita
+      if (!valorBruto || !/^-?\d+(\.\d+)?$/.test(valorBruto)) {
+        exibirMensagemFormulario('Erro: informe um valor numérico válido (ex: 150,00).', 'erro');
+        inputValor.focus();
+        return;
+      }
+
+      const valorNumerico = Number(valorBruto);
+
+      try {
+        const criada = gerenciador.cadastrarMovimentacao({
+          descricao,
+          valor: valorNumerico,
+          tipo: tipoSelecionado,
+          categoria,
+        });
+
+        inputDescricao.value = '';
+        inputValor.value = '';
+        inputCategoria.value = '';
+        inputDescricao.focus();
+
+        exibirMensagemFormulario(
+          `${criada.tipo === 'receita' ? 'Receita' : 'Despesa'} #${criada.id} ("${criada.descricao}") cadastrada com sucesso!`,
+          'sucesso'
+        );
+        atualizarInterface();
+      } catch (erro) {
+        exibirMensagemFormulario(`Erro: ${erro.message}`, 'erro');
+      }
+    });
+
+    // Chips de sugestão de categoria
+    document.querySelectorAll('.chip-categoria').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        inputCategoria.value = chip.getAttribute('data-categoria') || '';
+        inputCategoria.focus();
+      });
+    });
+
+    // Delegação de clique para remover movimentação por ID
+    document.getElementById('container-historico').addEventListener('click', (evento) => {
+      const botao = evento.target.closest('.btn-remover');
+      if (!botao) return;
+
+      const id = Number(botao.getAttribute('data-remover-id'));
+      if (!Number.isInteger(id)) return;
+
+      const removida = gerenciador.removerPorId(id);
+      if (removida) {
+        exibirMensagemFormulario(`Movimentação #${id} removida e totais atualizados.`, 'sucesso');
+        atualizarInterface();
+      }
+    });
+
+    // Filtros por tipo
+    document.querySelectorAll('.btn-filtro-tipo').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        filtroTipoAtual = btn.getAttribute('data-filtro-tipo') || 'todos';
+
+        document.querySelectorAll('.btn-filtro-tipo').forEach((b) => {
+          b.classList.remove('bg-emerald-500/20', 'text-emerald-300');
+          b.classList.add('text-slate-400');
+        });
+        btn.classList.remove('text-slate-400');
+        btn.classList.add('bg-emerald-500/20', 'text-emerald-300');
+
+        renderizarHistorico();
+      });
+    });
+
+    // Filtro por categoria em tempo real
+    filtroCategoriaInput.addEventListener('input', (evento) => {
+      filtroCategoriaAtual = evento.target.value;
+      renderizarHistorico();
+    });
+
+    // Confirmação em dois passos para Limpar Tudo (sem window.confirm)
+    function renderizarBotaoLimpar() {
+      if (!confirmandoLimpeza) {
+        grupoLimparTudo.innerHTML = `
+          <button
+            id="btn-solicitar-limpar"
+            type="button"
+            class="rounded-xl border border-slate-700 bg-slate-800/80 px-3.5 py-2 text-xs font-semibold text-slate-300 transition hover:border-rose-500/40 hover:bg-rose-500/10 hover:text-rose-300"
+          >
+            Limpar Tudo
+          </button>
+        `;
+        document.getElementById('btn-solicitar-limpar').addEventListener('click', () => {
+          if (gerenciador.movimentacoes.length === 0) {
+            exibirMensagemFormulario('Não há movimentações para limpar.', 'erro');
+            return;
+          }
+          confirmandoLimpeza = true;
+          renderizarBotaoLimpar();
+        });
+      } else {
+        grupoLimparTudo.innerHTML = `
+          <button
+            id="btn-confirmar-limpar"
+            type="button"
+            class="rounded-xl bg-rose-600 px-3 py-2 text-xs font-bold text-white transition hover:bg-rose-500"
+          >
+            Confirmar limpeza
+          </button>
+          <button
+            id="btn-cancelar-limpar"
+            type="button"
+            class="rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-300 transition hover:text-white"
+          >
+            Cancelar
+          </button>
+        `;
+        document.getElementById('btn-confirmar-limpar').addEventListener('click', () => {
+          gerenciador.limparTudo();
+          confirmandoLimpeza = false;
+          renderizarBotaoLimpar();
+          exibirMensagemFormulario('Todos os registros foram apagados.', 'sucesso');
+          atualizarInterface();
+        });
+        document.getElementById('btn-cancelar-limpar').addEventListener('click', () => {
+          confirmandoLimpeza = false;
+          renderizarBotaoLimpar();
+        });
+      }
+    }
+
+    // Simulação assíncrona de atualização do resumo (equivalente ao Future.delayed em Dart)
+    btnAtualizarResumo.addEventListener('click', async () => {
+      btnAtualizarResumo.disabled = true;
+      iconeAtualizar.classList.add('animate-spin');
+      textoAtualizar.textContent = 'Carregando...';
+      statusAssincrono.classList.remove('hidden');
+      statusAssincrono.classList.add('flex');
+
+      await new Promise((resolve) => setTimeout(resolve, 800));
+
+      atualizarInterface();
+      statusAssincrono.classList.add('hidden');
+      statusAssincrono.classList.remove('flex');
+      iconeAtualizar.classList.remove('animate-spin');
+      textoAtualizar.textContent = 'Atualizar Resumo';
+      btnAtualizarResumo.disabled = false;
+    });
+
+    // Inicializa controles
+    renderizarBotaoLimpar();
+    atualizarInterface();
+  </script>
+</body>
+</html>
